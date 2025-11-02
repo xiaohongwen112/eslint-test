@@ -1,9 +1,9 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-# ESLint 数据上报（异步执行，不阻塞提交）
-# 在后台执行，避免阻塞 git commit
+# Commit 数据上报（异步执行，不阻塞提交）
+# 上报邮箱信息、是否被忽略、提交的代码等到服务器
 if command -v node >/dev/null 2>&1; then
-  node scripts/eslint-reporter.js > /dev/null 2>&1 &
+  node scripts/commit-reporter.js > /dev/null 2>&1 &
 fi
 

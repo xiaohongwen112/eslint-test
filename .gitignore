@@ -30,5 +30,8 @@ dist-ssr
 # ESLint 上报数据备份
 .eslint-reports/
 
+# Commit 上报数据备份
+.commit-reports/
+
 # 测试文件（可选，如果需要保留用于演示则不添加）
 # src/test/

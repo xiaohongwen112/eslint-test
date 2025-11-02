@@ -16,7 +16,8 @@
     "type-check": "tsc --noEmit",
     "prepare": "husky",
     "pre-commit": "lint-staged",
-    "eslint:report": "node scripts/eslint-reporter.js"
+    "eslint:report": "node scripts/eslint-reporter.js",
+    "commit:report": "node scripts/commit-reporter.js"
   },
   "dependencies": {
     "antd": "^5.0.0",
