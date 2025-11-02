@@ -1,0 +1,21 @@
+{
+  "name": "commit-dashboard",
+  "version": "1.0.0",
+  "description": "Commit 数据统计面板",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "commit",
+    "dashboard",
+    "statistics"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

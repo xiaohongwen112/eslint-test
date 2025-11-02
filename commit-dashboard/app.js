@@ -18,33 +18,79 @@ async function init() {
 }
 
 /**
+ * 测试服务器连接
+ */
+async function testConnection() {
+  try {
+    const response = await fetch(`${API_BASE_URL}/health`);
+    if (!response.ok) {
+      throw new Error(`服务器响应错误: ${response.status}`);
+    }
+    return true;
+  } catch (error) {
+    console.error('连接测试失败:', error);
+    return false;
+  }
+}
+
+/**
  * 加载数据
  */
 async function loadData() {
   showLoading(true);
   try {
-    // 并行加载统计数据和提交列表
-    const [statsRes, commitsRes] = await Promise.all([
-      fetch(`${API_BASE_URL}/api/statistics`),
-      fetch(`${API_BASE_URL}/api/commits?limit=100`),
-    ]);
-
-    if (!statsRes.ok || !commitsRes.ok) {
-      throw new Error('获取数据失败');
+    // 先测试连接
+    const isConnected = await testConnection();
+    if (!isConnected) {
+      throw new Error(
+        `无法连接到服务器 ${API_BASE_URL}\n\n` +
+          `请确保：\n` +
+          `1. 服务器正在运行（在 commit-server-nodejs 目录下运行: node main.js）\n` +
+          `2. 服务器运行在正确的端口（默认 3100）\n` +
+          `3. 没有防火墙阻止连接`
+      );
     }
 
-    const statsData = await statsRes.json();
-    const commitsData = await commitsRes.json();
+    // 并行加载统计数据和提交列表
+    const [statsRes, commitsRes] = await Promise.all([
+      fetch(`${API_BASE_URL}/api/statistics`).catch((err) => {
+        throw new Error(`获取统计数据失败: ${err.message}`);
+      }),
+      fetch(`${API_BASE_URL}/api/commits?limit=100`).catch((err) => {
+        throw new Error(`获取提交列表失败: ${err.message}`);
+      }),
+    ]);
+
+    if (!statsRes.ok) {
+      throw new Error(`获取统计数据失败: HTTP ${statsRes.status} ${statsRes.statusText}`);
+    }
+    if (!commitsRes.ok) {
+      throw new Error(`获取提交列表失败: HTTP ${commitsRes.status} ${commitsRes.statusText}`);
+    }
+
+    const statsData = await statsRes.json().catch((err) => {
+      throw new Error(`解析统计数据失败: ${err.message}`);
+    });
+    const commitsData = await commitsRes.json().catch((err) => {
+      throw new Error(`解析提交列表失败: ${err.message}`);
+    });
+
+    if (!statsData.success) {
+      throw new Error(statsData.error || '获取统计数据失败');
+    }
+    if (!commitsData.success) {
+      throw new Error(commitsData.error || '获取提交列表失败');
+    }
 
     statistics = statsData.data;
-    allCommits = commitsData.data;
+    allCommits = commitsData.data || [];
 
     renderStatistics();
     renderAuthors();
     renderCommits(allCommits);
   } catch (error) {
     console.error('加载数据失败:', error);
-    showError('无法连接到服务器，请确保服务器正在运行在 http://localhost:3100');
+    showError(error.message || '无法连接到服务器，请确保服务器正在运行');
   } finally {
     showLoading(false);
   }
@@ -283,15 +329,58 @@ function showLoading(show) {
  */
 function showError(message) {
   const commitsList = document.getElementById('commitsList');
+  const formattedMessage = escapeHtml(message).replace(/\n/g, '<br>');
   commitsList.innerHTML = `
     <div class="empty-state">
       <div class="empty-state-icon">⚠️</div>
-      <div class="empty-state-text">${escapeHtml(message)}</div>
-      <button onclick="location.reload()" style="margin-top: 16px; padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer;">
-        重新加载
-      </button>
+      <div class="empty-state-text" style="text-align: left; white-space: pre-line;">${formattedMessage}</div>
+      <div style="margin-top: 20px; display: flex; gap: 12px; justify-content: center;">
+        <button onclick="location.reload()" style="padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+          🔄 重新加载
+        </button>
+        <button onclick="testConnectionAndShow()" style="padding: 10px 20px; background: #10b981; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+          🔍 测试连接
+        </button>
+      </div>
     </div>
   `;
+}
+
+/**
+ * 测试连接并显示结果
+ */
+async function testConnectionAndShow() {
+  const commitsList = document.getElementById('commitsList');
+  commitsList.innerHTML = `
+    <div class="empty-state">
+      <div class="empty-state-icon">🔄</div>
+      <div class="empty-state-text">正在测试连接...</div>
+    </div>
+  `;
+
+  const isConnected = await testConnection();
+  if (isConnected) {
+    commitsList.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-icon">✅</div>
+        <div class="empty-state-text">连接成功！正在加载数据...</div>
+      </div>
+    `;
+    setTimeout(() => {
+      loadData();
+    }, 500);
+  } else {
+    showError(
+      `无法连接到服务器 ${API_BASE_URL}\n\n` +
+        `请确保：\n` +
+        `1. 服务器正在运行（在 commit-server-nodejs 目录下运行: node main.js）\n` +
+        `2. 服务器运行在正确的端口（默认 3100）\n` +
+        `3. 没有防火墙阻止连接\n\n` +
+        `检查命令：\n` +
+        `Windows: netstat -ano | findstr :3100\n` +
+        `或访问: ${API_BASE_URL}/health`
+    );
+  }
 }
 
 /**
@@ -318,6 +407,9 @@ function escapeHtml(text) {
   div.textContent = text;
   return div.innerHTML;
 }
+
+// 导出函数供 HTML 调用
+window.testConnectionAndShow = testConnectionAndShow;
 
 // 初始化应用
 init();
