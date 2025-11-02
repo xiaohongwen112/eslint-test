@@ -1,0 +1,22 @@
+{
+  "name": "commit-server-nodejs",
+  "version": "1.0.0",
+  "description": "Commit 上报服务器 (Node.js 版本)",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "dev": "node --watch main.js"
+  },
+  "keywords": [
+    "commit",
+    "report",
+    "server",
+    "eslint"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
