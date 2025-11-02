@@ -23,6 +23,7 @@ import { useProjectStore } from '../stores/projectStore';
 import { Project, ProjectModule } from '../types';
 
 const { Title } = Typography;
+console.log('ProjectList1', A);
 
 const ProjectList: React.FC = () => {
   const navigate = useNavigate();
