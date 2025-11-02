@@ -308,15 +308,22 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.method === 'POST' && req.url === '/getCommit') {
+  // 获取路径（去掉查询字符串）
+  let pathname = req.url;
+  const queryIndex = pathname.indexOf('?');
+  if (queryIndex !== -1) {
+    pathname = pathname.substring(0, queryIndex);
+  }
+
+  if (req.method === 'POST' && pathname === '/getCommit') {
     commitHandler(req, res);
-  } else if (req.url === '/health') {
+  } else if (pathname === '/health') {
     healthHandler(req, res);
-  } else if (req.url.startsWith('/api/commits')) {
+  } else if (pathname.startsWith('/api/commits')) {
     commitsHandler(req, res);
-  } else if (req.url === '/api/statistics') {
+  } else if (pathname === '/api/statistics') {
     statisticsHandler(req, res);
-  } else if (req.url.startsWith('/api/authors/')) {
+  } else if (pathname.startsWith('/api/authors/')) {
     authorCommitsHandler(req, res);
   } else {
     res.writeHead(404, { 'Content-Type': 'application/json' });

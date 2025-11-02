@@ -12,7 +12,7 @@ const ProjectCreate: React.FC = () => {
   const { createProject } = useProjectStore();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-
+  console.log(2123);
   // 调试：确保组件已加载
   useEffect(() => {
     console.log('ProjectCreate component mounted');
