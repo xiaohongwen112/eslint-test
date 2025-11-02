@@ -1,5 +1,8 @@
 {
-  "*.{ts,tsx}": ["eslint --fix --max-warnings 100 --format=pretty", "prettier --write"],
+  "*.{ts,tsx}": [
+    "bash -c 'eslint --fix --max-warnings 100 --format=pretty \"$@\" || exit 1' --",
+    "prettier --write"
+  ],
   "*.{js,jsx,json,css,scss,md}": ["prettier --write"],
   "src/test/**/*": ["prettier --write"],
   "src/pages/TestFile*.tsx": ["prettier --write"]

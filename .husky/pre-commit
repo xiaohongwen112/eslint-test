@@ -1,4 +1,8 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
+# 运行 lint-staged，如果有错误会阻止提交
 npx lint-staged
+
+# lint-staged 如果失败会自动阻止提交（exit code 非0）
+# 这里可以添加额外的错误提示
