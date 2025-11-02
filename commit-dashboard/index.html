@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Commit 数据统计面板</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>📊 Commit 数据统计面板</h1>
+        <p class="subtitle">实时查看提交记录、统计信息和 ESLint 校验状态</p>
+      </header>
+
+      <!-- 统计卡片 -->
+      <section class="stats-section">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📝</div>
+            <div class="stat-content">
+              <div class="stat-value" id="totalCommits">0</div>
+              <div class="stat-label">总提交数</div>
+            </div>
+          </div>
+          <div class="stat-card error">
+            <div class="stat-icon">❌</div>
+            <div class="stat-content">
+              <div class="stat-value" id="totalErrors">0</div>
+              <div class="stat-label">总错误数</div>
+            </div>
+          </div>
+          <div class="stat-card warning">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-content">
+              <div class="stat-value" id="totalWarnings">0</div>
+              <div class="stat-label">总警告数</div>
+            </div>
+          </div>
+          <div class="stat-card info">
+            <div class="stat-icon">🚫</div>
+            <div class="stat-content">
+              <div class="stat-value" id="ignoredFiles">0</div>
+              <div class="stat-label">被忽略文件</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 提交人统计 -->
+      <section class="authors-section">
+        <h2>👥 提交人统计</h2>
+        <div class="authors-list" id="authorsList"></div>
+      </section>
+
+      <!-- 提交记录列表 -->
+      <section class="commits-section">
+        <div class="section-header">
+          <h2>📋 提交记录</h2>
+          <div class="controls">
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="搜索提交信息或提交人..."
+              class="search-input"
+            />
+            <select id="authorFilter" class="filter-select">
+              <option value="">全部提交人</option>
+            </select>
+          </div>
+        </div>
+        <div class="commits-list" id="commitsList"></div>
+        <div class="loading" id="loading">加载中...</div>
+      </section>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
+

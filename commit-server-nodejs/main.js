@@ -14,6 +14,7 @@
 import http from 'http';
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
+import * as dataStore from './data-store.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -184,6 +185,9 @@ function commitHandler(req, res) {
     try {
       const report = JSON.parse(body);
 
+      // 保存数据到本地存储
+      dataStore.saveCommit(report);
+
       // 显示接收到的数据
       printReport(report);
 
@@ -232,6 +236,65 @@ function healthHandler(req, res) {
   );
 }
 
+// 处理 /api/commits 路由 - 获取提交列表
+function commitsHandler(req, res) {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const limit = parseInt(url.searchParams.get('limit') || '50', 10);
+
+  const commits = dataStore.getRecentCommits(limit);
+
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(
+    JSON.stringify({
+      success: true,
+      data: commits,
+      count: commits.length,
+    })
+  );
+}
+
+// 处理 /api/statistics 路由 - 获取统计数据
+function statisticsHandler(req, res) {
+  const stats = dataStore.getStatistics();
+
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(
+    JSON.stringify({
+      success: true,
+      data: stats,
+    })
+  );
+}
+
+// 处理 /api/authors/:email 路由 - 根据提交人获取提交记录
+function authorCommitsHandler(req, res) {
+  try {
+    const url = new URL(req.url, `http://${req.headers.host}`);
+    const email = decodeURIComponent(url.pathname.split('/api/authors/')[1] || '');
+
+    if (!email) {
+      res.writeHead(400, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ success: false, error: 'Missing email parameter' }));
+      return;
+    }
+
+    const commits = dataStore.getCommitsByAuthor(email);
+
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(
+      JSON.stringify({
+        success: true,
+        data: commits,
+        count: commits.length,
+        author: email,
+      })
+    );
+  } catch (error) {
+    res.writeHead(500, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ success: false, error: error.message }));
+  }
+}
+
 // 创建 HTTP 服务器
 const server = http.createServer((req, res) => {
   // 设置 CORS 头部（如果需要）
@@ -245,24 +308,31 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (req.url === '/getCommit') {
+  if (req.method === 'POST' && req.url === '/getCommit') {
     commitHandler(req, res);
   } else if (req.url === '/health') {
     healthHandler(req, res);
+  } else if (req.url.startsWith('/api/commits')) {
+    commitsHandler(req, res);
+  } else if (req.url === '/api/statistics') {
+    statisticsHandler(req, res);
+  } else if (req.url.startsWith('/api/authors/')) {
+    authorCommitsHandler(req, res);
   } else {
     res.writeHead(404, { 'Content-Type': 'application/json' });
     res.end(
       JSON.stringify({
         success: false,
         error: 'Not Found',
-        message: 'Only POST /getCommit and GET /health are supported',
+        message:
+          'API endpoints: POST /getCommit, GET /health, GET /api/commits, GET /api/statistics, GET /api/authors/:email',
       })
     );
   }
 });
 
 // 启动服务器
-const port = process.env.PORT || 3000;
+const port = process.env.PORT || 3100;
 
 server.listen(port, () => {
   console.log();
