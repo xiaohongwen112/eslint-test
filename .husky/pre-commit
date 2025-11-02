@@ -1,8 +1,9 @@
 #!/usr/bin/env sh
 . "$(dirname -- "$0")/_/husky.sh"
 
-# 运行 lint-staged，如果有错误会阻止提交
+# 运行 lint-staged
+# lint-staged 会在 ESLint 失败时返回非零退出码，从而阻止提交
 npx lint-staged
 
-# lint-staged 如果失败会自动阻止提交（exit code 非0）
-# 这里可以添加额外的错误提示
+# 如果 lint-staged 失败（exit code != 0），git 会自动阻止提交
+# 不需要手动检查 exit code，因为 lint-staged 已经设置了正确的退出码

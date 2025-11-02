@@ -29,14 +29,21 @@ export default tseslint.config(
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       'prettier/prettier': 'warn',
-      '@typescript-eslint/no-explicit-any': 'warn',
+      // 关键错误规则设置为 error，会阻止提交
+      '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-unused-vars': [
-        'warn',
+        'error',
         {
           argsIgnorePattern: '^_',
           varsIgnorePattern: '^_',
         },
       ],
+      'no-var': 'error',
+      'prefer-const': 'error',
+      'no-cond-assign': 'error',
+      'no-constant-condition': 'error',
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
       'no-console': ['warn', { allow: ['warn', 'error', 'log'] }],
     },
   },

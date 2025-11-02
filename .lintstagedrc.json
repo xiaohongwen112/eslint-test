@@ -1,8 +1,5 @@
 {
-  "*.{ts,tsx}": [
-    "bash -c 'eslint --fix --max-warnings 100 --format=pretty \"$@\" || exit 1' --",
-    "prettier --write"
-  ],
+  "*.{ts,tsx}": ["prettier --write", "node scripts/lint-staged-check.js"],
   "*.{js,jsx,json,css,scss,md}": ["prettier --write"],
   "src/test/**/*": ["prettier --write"],
   "src/pages/TestFile*.tsx": ["prettier --write"]
