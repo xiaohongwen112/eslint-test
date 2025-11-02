@@ -1,0 +1,62 @@
+{
+  "// ESLint 配置": "提供更好的错误提示和快速定位",
+  "eslint.enable": true,
+  "eslint.validate": [
+    "javascript",
+    "javascriptreact",
+    "typescript",
+    "typescriptreact"
+  ],
+  "eslint.format.enable": true,
+  "eslint.codeAction.showDocumentation": {
+    "enable": true
+  },
+  
+  "// 错误提示优化": "显示更详细的错误信息",
+  "eslint.options": {
+    "reportUnusedDisableDirectives": true,
+    "maxWarnings": 100
+  },
+  
+  "// 编辑器配置": "保存时自动修复",
+  "editor.formatOnSave": true,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "never"
+  },
+  
+  "// 文件关联": "确保正确的格式化器",
+  "[typescript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[javascript]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  },
+  
+  "// 错误显示": "在编辑器中显示问题",
+  "problems.showCurrentInStatus": true,
+  "problems.decorations.enabled": true,
+  
+  "// 快速跳转": "点击错误快速定位",
+  "editor.gotoLocation.multipleDefinitions": "goto",
+  "editor.gotoLocation.multipleReferences": "goto",
+  "editor.gotoLocation.multipleImplementations": "goto",
+  
+  "// 颜色主题": "高亮显示错误",
+  "workbench.colorCustomizations": {
+    "editorError.foreground": "#ff6b6b",
+    "editorWarning.foreground": "#ffd93d",
+    "editorInfo.foreground": "#4dabf7"
+  }
+}
+

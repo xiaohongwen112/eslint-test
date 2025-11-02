@@ -1,0 +1,17 @@
+{
+  "*.{ts,tsx}": [
+    "eslint --fix --max-warnings 100 --format=pretty",
+    "prettier --write"
+  ],
+  "*.{js,jsx,json,css,scss,md}": [
+    "prettier --write"
+  ],
+  "src/test/**/*": {
+    "eslint --fix --max-warnings 100 --format=pretty": false,
+    "prettier --write": true
+  },
+  "src/pages/TestFile*.tsx": {
+    "eslint --fix --max-warnings 100 --format=pretty": false,
+    "prettier --write": true
+  }
+}
