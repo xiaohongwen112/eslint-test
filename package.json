@@ -17,7 +17,8 @@
     "prepare": "husky",
     "pre-commit": "lint-staged",
     "eslint:report": "node scripts/eslint-reporter.js",
-    "commit:report": "node scripts/commit-reporter.js"
+    "commit:report": "node scripts/commit-reporter.js",
+    "test:commit-server": "node scripts/test-commit-server.js"
   },
   "dependencies": {
     "antd": "^5.0.0",
